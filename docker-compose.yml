@@ -7,7 +7,7 @@
       POSTGRES_USER: echofoundry
       POSTGRES_PASSWORD: echofoundry
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - echofoundry_postgres_data:/var/lib/postgresql/data
 
