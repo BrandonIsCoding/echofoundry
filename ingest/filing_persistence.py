@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -23,6 +24,14 @@ class PersistedFiling:
     already_existed: bool
 
 
+def _storage_path(path: Path) -> str:
+    """Archive path relative to the project root when possible."""
+    try:
+        return path.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def persist_filing(
     session: Session,
     *,
@@ -30,12 +39,18 @@ def persist_filing(
     filing: FilingMetadata,
     downloaded: DownloadedFiling,
     archived: ArchivedFiling,
+    store_raw_text: bool = True,
 ) -> PersistedFiling:
     """Insert the Event and Filing rows for one archived SEC filing.
 
     Idempotent: a filing already stored under the same accession number is
     verified against its content hash and returned, never duplicated.
     The caller owns the transaction; this function flushes but never commits.
+
+    With ``store_raw_text=False`` the full document is NOT copied into the
+    database; the hashed file in the raw archive (``raw_storage_path``) is the
+    authoritative copy. The strict UTF-8 decode still runs, so undecodable
+    documents fail loudly either way.
     """
     ticker = ticker.strip().upper()
 
@@ -75,7 +90,7 @@ def persist_filing(
     # matches the hashed bytes.
     raw_text = downloaded.content.decode("utf-8")
 
-    if "\x00" in raw_text:
+    if store_raw_text and "\x00" in raw_text:
         raise ValueError("Filing text contains NUL bytes; Postgres rejects them.")
 
     event = session.scalar(
@@ -108,8 +123,8 @@ def persist_filing(
         retrieved_at=downloaded.retrieved_at,
         source_url=downloaded.source_url,
         content_hash=archived.content_hash,
-        raw_text=raw_text,
-        raw_storage_path=archived.path.relative_to(PROJECT_ROOT).as_posix(),
+        raw_text=raw_text if store_raw_text else None,
+        raw_storage_path=_storage_path(archived.path),
     )
     session.add(row)
     session.flush()
