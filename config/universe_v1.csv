@@ -1,0 +1,51 @@
+ticker,sector
+AAPL,Information Technology
+MSFT,Information Technology
+ORCL,Information Technology
+IBM,Information Technology
+CSCO,Information Technology
+TXN,Information Technology
+INTC,Information Technology
+VZ,Communication Services
+T,Communication Services
+CMCSA,Communication Services
+HD,Consumer Discretionary
+MCD,Consumer Discretionary
+NKE,Consumer Discretionary
+LOW,Consumer Discretionary
+SBUX,Consumer Discretionary
+PG,Consumer Staples
+KO,Consumer Staples
+PEP,Consumer Staples
+WMT,Consumer Staples
+COST,Consumer Staples
+JNJ,Health Care
+PFE,Health Care
+MRK,Health Care
+UNH,Health Care
+ABT,Health Care
+AMGN,Health Care
+JPM,Financials
+BAC,Financials
+WFC,Financials
+GS,Financials
+MS,Financials
+AXP,Financials
+C,Financials
+CAT,Industrials
+HON,Industrials
+UPS,Industrials
+UNP,Industrials
+LMT,Industrials
+XOM,Energy
+CVX,Energy
+COP,Energy
+SLB,Energy
+APD,Materials
+SHW,Materials
+ECL,Materials
+NEE,Utilities
+DUK,Utilities
+SO,Utilities
+AMT,Real Estate
+SPG,Real Estate

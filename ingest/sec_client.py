@@ -5,10 +5,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import requests
 from dotenv import load_dotenv
 
-from ingest.sec_filings import FilingMetadata
+from ingest.sec_filings import HISTORY_PAGE_NAME_RE, FilingMetadata
+from ingest.sec_http import SecHttpClient
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +19,11 @@ ARCHIVES_BASE_URL = "https://www.sec.gov/Archives/edgar/data"
 
 load_dotenv(dotenv_path=ENV_PATH)
 
+# One shared client per process, so the request-rate limit applies across
+# every call (a fresh client per call would reset the throttle each time).
+_default_client: SecHttpClient | None = None
+
+
 @dataclass(frozen=True, slots=True)
 class DownloadedFiling:
     """Immutable result of downloading one SEC filing document."""
@@ -28,6 +33,24 @@ class DownloadedFiling:
     content_type: str | None
     retrieved_at: datetime
     content_hash: str
+
+
+def get_default_client() -> SecHttpClient:
+    """The shared, throttled SEC client (created on first use)."""
+    global _default_client
+
+    if _default_client is None:
+        user_agent = os.getenv("SEC_USER_AGENT")
+
+        if not user_agent:
+            raise RuntimeError(
+                f"SEC_USER_AGENT is not set. Expected to load it from {ENV_PATH}."
+            )
+
+        _default_client = SecHttpClient(user_agent)
+
+    return _default_client
+
 
 def normalize_cik(cik: str | int) -> str:
     """Return an SEC CIK as a ten-digit, zero-padded string."""
@@ -45,28 +68,36 @@ def normalize_cik(cik: str | int) -> str:
 def get_company_submissions(
     cik: str | int,
     timeout_seconds: float = 30.0,
+    *,
+    client: SecHttpClient | None = None,
 ) -> dict[str, Any]:
     """Retrieve a company's submission metadata from the SEC."""
-    user_agent = os.getenv("SEC_USER_AGENT")
-
-    if not user_agent:
-        raise RuntimeError(
-            f"SEC_USER_AGENT is not set. Expected to load it from {ENV_PATH}."
-        )
-
     normalized_cik = normalize_cik(cik)
     url = f"{SUBMISSIONS_BASE_URL}/CIK{normalized_cik}.json"
 
-    response = requests.get(
+    response = (client or get_default_client()).get(
         url,
-        headers={
-            "User-Agent": user_agent,
-            "Accept": "application/json",
-        },
+        accept="application/json",
         timeout=timeout_seconds,
     )
 
-    response.raise_for_status()
+    return response.json()
+
+
+def get_submissions_page(
+    name: str,
+    *,
+    client: SecHttpClient | None = None,
+) -> dict[str, Any]:
+    """Retrieve one older-history page named in ``filings.files``."""
+    if not HISTORY_PAGE_NAME_RE.fullmatch(name):
+        raise ValueError(f"Unexpected history page name: {name!r}")
+
+    response = (client or get_default_client()).get(
+        f"{SUBMISSIONS_BASE_URL}/{name}",
+        accept="application/json",
+    )
+
     return response.json()
 
 
@@ -101,30 +132,21 @@ def build_primary_document_url(
         f"{primary_document}"
     )
 
+
 def download_primary_document(
     filing: FilingMetadata,
     timeout_seconds: float = 30.0,
+    *,
+    client: SecHttpClient | None = None,
 ) -> DownloadedFiling:
     """Download and preserve one filing's primary SEC document."""
-    user_agent = os.getenv("SEC_USER_AGENT")
-
-    if not user_agent:
-        raise RuntimeError(
-            f"SEC_USER_AGENT is not set. Expected to load it from {ENV_PATH}."
-        )
-
     source_url = build_primary_document_url(filing)
 
-    response = requests.get(
+    response = (client or get_default_client()).get(
         source_url,
-        headers={
-            "User-Agent": user_agent,
-            "Accept": "text/html, application/xhtml+xml",
-        },
+        accept="text/html, application/xhtml+xml",
         timeout=timeout_seconds,
     )
-
-    response.raise_for_status()
 
     content = response.content
 
@@ -140,4 +162,3 @@ def download_primary_document(
         retrieved_at=datetime.now(timezone.utc),
         content_hash=hashlib.sha256(content).hexdigest(),
     )
-

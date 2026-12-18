@@ -1,6 +1,21 @@
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Any, Collection
+from typing import Any, Callable, Collection
+
+
+# Names of older-history pages listed in submissions["filings"]["files"].
+# Validated before use so a malformed response can never steer a request.
+HISTORY_PAGE_NAME_RE = re.compile(r"CIK\d{10}-submissions-\d{3}\.json")
+
+REQUIRED_FIELDS = (
+    "accessionNumber",
+    "filingDate",
+    "reportDate",
+    "acceptanceDateTime",
+    "form",
+    "primaryDocument",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,26 +31,21 @@ class FilingMetadata:
     primary_document: str
 
 
-def parse_recent_filings(
-    submissions: dict[str, Any],
+def parse_filing_columns(
+    cik: str,
+    columns: dict[str, Any],
 ) -> list[FilingMetadata]:
-    """Convert SEC recent-filings JSON into typed filing records."""
-    cik = str(submissions["cik"]).zfill(10)
-    recent = submissions["filings"]["recent"]
+    """Convert one columnar block of SEC filing data into typed records.
 
-    required_fields = (
-        "accessionNumber",
-        "filingDate",
-        "reportDate",
-        "acceptanceDateTime",
-        "form",
-        "primaryDocument",
-    )
+    The same layout is used by the ``recent`` block and by every older
+    history page, so both go through this function.
+    """
+    cik = str(cik).zfill(10)
 
     missing_fields = [
         field
-        for field in required_fields
-        if field not in recent
+        for field in REQUIRED_FIELDS
+        if field not in columns
     ]
 
     if missing_fields:
@@ -44,8 +54,8 @@ def parse_recent_filings(
         )
 
     field_lengths = {
-        field: len(recent[field])
-        for field in required_fields
+        field: len(columns[field])
+        for field in REQUIRED_FIELDS
     }
 
     if len(set(field_lengths.values())) != 1:
@@ -56,8 +66,8 @@ def parse_recent_filings(
     filings: list[FilingMetadata] = []
 
     for index in range(field_lengths["accessionNumber"]):
-        report_date_text = recent["reportDate"][index]
-        accepted_at_text = recent["acceptanceDateTime"][index]
+        report_date_text = columns["reportDate"][index]
+        accepted_at_text = columns["acceptanceDateTime"][index]
 
         accepted_at = datetime.fromisoformat(
             accepted_at_text.replace("Z", "+00:00")
@@ -68,25 +78,71 @@ def parse_recent_filings(
                 f"Filing at index {index} has no acceptance timezone."
             )
 
-        filing = FilingMetadata(
-            cik=cik,
-            accession_number=recent["accessionNumber"][index],
-            filing_date=date.fromisoformat(
-                recent["filingDate"][index]
-            ),
-            report_date=(
-                date.fromisoformat(report_date_text)
-                if report_date_text
-                else None
-            ),
-            accepted_at=accepted_at,
-            form_type=recent["form"][index],
-            primary_document=recent["primaryDocument"][index],
+        filings.append(
+            FilingMetadata(
+                cik=cik,
+                accession_number=columns["accessionNumber"][index],
+                filing_date=date.fromisoformat(columns["filingDate"][index]),
+                report_date=(
+                    date.fromisoformat(report_date_text)
+                    if report_date_text
+                    else None
+                ),
+                accepted_at=accepted_at,
+                form_type=columns["form"][index],
+                primary_document=columns["primaryDocument"][index],
+            )
         )
 
-        filings.append(filing)
-
     return filings
+
+
+def parse_recent_filings(
+    submissions: dict[str, Any],
+) -> list[FilingMetadata]:
+    """Convert SEC recent-filings JSON into typed filing records."""
+    return parse_filing_columns(
+        str(submissions["cik"]),
+        submissions["filings"]["recent"],
+    )
+
+
+def history_page_names(submissions: dict[str, Any]) -> list[str]:
+    """Names of the older-history pages that hold filings beyond ``recent``."""
+    entries = submissions.get("filings", {}).get("files", [])
+    names = [entry["name"] for entry in entries]
+
+    for name in names:
+        if not HISTORY_PAGE_NAME_RE.fullmatch(name):
+            raise ValueError(f"Unexpected history page name: {name!r}")
+
+    return names
+
+
+def parse_all_filings(
+    submissions: dict[str, Any],
+    fetch_page: Callable[[str], dict[str, Any]],
+) -> list[FilingMetadata]:
+    """Parse the ``recent`` block plus every older history page.
+
+    ``fetch_page`` takes a page name and returns that page's parsed JSON.
+    A filing appearing on more than one page is kept once.
+    """
+    cik = str(submissions["cik"])
+    filings = parse_recent_filings(submissions)
+
+    for name in history_page_names(submissions):
+        page = fetch_page(name)
+        # Older pages are columnar at the top level; tolerate a wrapped form.
+        columns = page["filings"]["recent"] if "filings" in page else page
+        filings.extend(parse_filing_columns(cik, columns))
+
+    unique: dict[str, FilingMetadata] = {}
+
+    for filing in filings:
+        unique.setdefault(filing.accession_number, filing)
+
+    return list(unique.values())
 
 
 def filter_filings(
@@ -128,6 +184,33 @@ def filter_filings(
         selected,
         key=lambda filing: filing.accepted_at,
         reverse=True,
+    )
+
+
+def select_filings_in_window(
+    filings: list[FilingMetadata],
+    *,
+    start: date,
+    end: date,
+    forms: Collection[str] | None = None,
+    include_amendments: bool = False,
+) -> list[FilingMetadata]:
+    """Filings of the wanted forms filed between ``start`` and ``end`` inclusive.
+
+    Returned OLDEST FIRST so a resumed batch run proceeds chronologically.
+    """
+    if start > end:
+        raise ValueError("start must not be after end.")
+
+    selected = filter_filings(
+        filings,
+        forms=forms,
+        include_amendments=include_amendments,
+    )
+
+    return sorted(
+        (f for f in selected if start <= f.filing_date <= end),
+        key=lambda filing: filing.accepted_at,
     )
 
 

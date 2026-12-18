@@ -5,7 +5,8 @@ from sqlalchemy import select
 from app.db import SessionLocal
 from app.models import Filing
 from ingest.filing_persistence import persist_filing_sections
-from ingest.filing_sections import extract_sections
+from ingest.filing_sections import extract_section_results
+from ingest.raw_storage import load_raw_filing_html
 
 
 def main() -> None:
@@ -32,12 +33,13 @@ def main() -> None:
             print("No matching filing found.")
             return
 
-        sections = extract_sections(filing.raw_text, filing.form_type)
+        raw_html = load_raw_filing_html(filing.raw_storage_path)
+        sections = extract_section_results(raw_html, filing.form_type)
 
         if not sections:
             print(
-                f"No sections confidently extracted from "
-                f"{filing.form_type} {filing.accession_number}."
+                f"Form type {filing.form_type!r} is not supported for "
+                f"{filing.accession_number}."
             )
             return
 
@@ -48,13 +50,17 @@ def main() -> None:
 
         for section, result in zip(sections, results):
             preview = " ".join(section.text.split())[:200]
+            oversize_tag = " OVERSIZE" if section.is_oversize else ""
             print(
                 f"{section.section_type} (Item {section.item_code}) | "
-                f"{len(section.text)} chars | "
+                f"v={section.parser_version} status={section.status} "
+                f"tier={section.match_tier}{oversize_tag} | "
+                f"{section.char_count} chars | "
                 f"already_existed={result.already_existed} | "
                 f"id={result.filing_section_id}"
             )
-            print(f"  preview: {preview}...")
+            if preview:
+                print(f"  preview: {preview}...")
 
 
 if __name__ == "__main__":

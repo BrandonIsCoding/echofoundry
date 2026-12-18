@@ -10,6 +10,7 @@ from app.models.price_bar import PriceBar
 from app.models.price_reject import PriceReject
 from app.models.signal import Signal
 from app.models.trade import Trade
+from app.models.universe_member import UniverseMember
 
 
 __all__ = [
@@ -25,4 +26,5 @@ __all__ = [
     "PriceReject",
     "Signal",
     "Trade",
+    "UniverseMember",
 ]

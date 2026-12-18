@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -23,6 +24,14 @@ class PersistedFiling:
     already_existed: bool
 
 
+def _storage_path(path: Path) -> str:
+    """Archive path relative to the project root when possible."""
+    try:
+        return path.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def persist_filing(
     session: Session,
     *,
@@ -30,12 +39,18 @@ def persist_filing(
     filing: FilingMetadata,
     downloaded: DownloadedFiling,
     archived: ArchivedFiling,
+    store_raw_text: bool = True,
 ) -> PersistedFiling:
     """Insert the Event and Filing rows for one archived SEC filing.
 
     Idempotent: a filing already stored under the same accession number is
     verified against its content hash and returned, never duplicated.
     The caller owns the transaction; this function flushes but never commits.
+
+    With ``store_raw_text=False`` the full document is NOT copied into the
+    database; the hashed file in the raw archive (``raw_storage_path``) is the
+    authoritative copy. The strict UTF-8 decode still runs, so undecodable
+    documents fail loudly either way.
     """
     ticker = ticker.strip().upper()
 
@@ -75,7 +90,7 @@ def persist_filing(
     # matches the hashed bytes.
     raw_text = downloaded.content.decode("utf-8")
 
-    if "\x00" in raw_text:
+    if store_raw_text and "\x00" in raw_text:
         raise ValueError("Filing text contains NUL bytes; Postgres rejects them.")
 
     event = session.scalar(
@@ -108,8 +123,8 @@ def persist_filing(
         retrieved_at=downloaded.retrieved_at,
         source_url=downloaded.source_url,
         content_hash=archived.content_hash,
-        raw_text=raw_text,
-        raw_storage_path=archived.path.relative_to(PROJECT_ROOT).as_posix(),
+        raw_text=raw_text if store_raw_text else None,
+        raw_storage_path=_storage_path(archived.path),
     )
     session.add(row)
     session.flush()
@@ -137,21 +152,26 @@ def persist_filing_sections(
 ) -> list[PersistedSection]:
     """Insert parsed FilingSection rows for one filing.
 
-    Idempotent per (filing_id, section_type): a section already stored is
-    verified against its content hash and returned, never duplicated. New
-    sections are numbered after any that already exist, so a partial retry
-    can never collide with an existing sequence_number.
+    Idempotent per (filing_id, section_type, parser_version): a section already
+    stored under the same parser version is verified against its content hash
+    and returned, never duplicated. New sections are numbered after any that
+    already exist for the filing (across all parser versions), so neither a
+    partial retry nor a re-parse under a new version collides with
+    ``uq_filing_sections_filing_sequence``.
     """
-    existing_by_type = {
-        row.section_type: row
-        for row in session.scalars(
+    existing_rows = list(
+        session.scalars(
             select(FilingSection).where(FilingSection.filing_id == filing_id)
         )
+    )
+    existing_by_key = {
+        (row.section_type, row.parser_version): row
+        for row in existing_rows
     }
 
     next_sequence = (
         max(
-            (row.sequence_number for row in existing_by_type.values()),
+            (row.sequence_number for row in existing_rows),
             default=-1,
         )
         + 1
@@ -160,12 +180,14 @@ def persist_filing_sections(
     results: list[PersistedSection] = []
 
     for section in sections:
-        existing = existing_by_type.get(section.section_type)
+        key = (section.section_type, section.parser_version)
+        existing = existing_by_key.get(key)
 
         if existing is not None:
             if existing.content_hash != section.content_hash:
                 raise ValueError(
                     f"Filing {filing_id} section '{section.section_type}' "
+                    f"(parser_version='{section.parser_version}') "
                     "is already stored with different content."
                 )
 
@@ -181,6 +203,11 @@ def persist_filing_sections(
             filing_id=filing_id,
             sequence_number=next_sequence,
             section_type=section.section_type,
+            parser_version=section.parser_version,
+            status=section.status,
+            match_tier=section.match_tier,
+            char_count=section.char_count,
+            is_oversize=section.is_oversize,
             item_code=section.item_code,
             heading=section.heading,
             text=section.text,
@@ -188,6 +215,7 @@ def persist_filing_sections(
         )
         session.add(row)
         session.flush()
+        existing_by_key[key] = row
         next_sequence += 1
 
         results.append(
