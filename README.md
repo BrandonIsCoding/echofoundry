@@ -46,20 +46,20 @@ The ingestion, storage, tradeable-time, label-computation, and Parser v2 milesto
 
 ### Parser v2 Benchmarks
 
-Run across all **2,352 archived filings** (`588` Form 10-K, `1,764` Form 10-Q, 50 tickers, 2015 to 2026) with `0` parse errors:
+Run across all **2,398 archived filings** (`600` Form 10-K, `1,798` Form 10-Q, `universe_v2` with 50 tickers including ExxonMobil's predecessor CIK, 2015 to 2026) with `0` parse errors:
 
 | Metric | Extracted | Total | Rate | Target | Result |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 10-K Risk Factors + MD&A (excl. genuine IBR) | 533 | 535 | 99.63% | >= 95% | Pass |
-| 10-Q MD&A | 1,669 | 1,764 | 94.61% | >= 90% | Pass |
-| 10-K Risk Factors + MD&A (all, incl. external IBR) | 533 | 588 | 90.65% | - | 53 of 55 non-extracted are external annual-report IBR |
+| 10-K Risk Factors + MD&A (excl. genuine IBR) | 545 | 547 | 99.63% | >= 95% | Pass |
+| 10-Q MD&A | 1,690 | 1,798 | 93.99% | >= 90% | Pass |
+| 10-K Risk Factors + MD&A (all, incl. external IBR) | 545 | 600 | 90.83% | - | 53 of 55 non-extracted are external annual-report IBR |
 
 Key quality numbers from [notes/parser_v2_coverage_report.md](notes/parser_v2_coverage_report.md):
 
-- `10-K:risk_factors`: 576 / 588 extracted (97.96%), remaining 12 incorporated by reference, 0 missing.
-- `10-K:mda`: 533 / 588 extracted (90.65%), 53 incorporated by reference, 2 missing, minimum extracted size 14,768 chars.
-- `10-Q:mda`: 1,669 / 1,764 extracted (94.61%), 3 below minimum chars, 92 missing (mostly JPM and WFC filings that omit a standalone MD&A heading in the primary body).
-- `10-Q:risk_factors`: 581 extracted, 635 `no_material_changes`, 315 missing, 153 below minimum chars, 80 incorporated by reference.
+- `10-K:risk_factors`: 588 / 600 extracted (98.00%), remaining 12 incorporated by reference, 0 missing.
+- `10-K:mda`: 545 / 600 extracted (90.83%), 53 incorporated by reference, 2 missing, minimum extracted size 14,768 chars.
+- `10-Q:mda`: 1,690 / 1,798 extracted (93.99%), 5 below minimum chars, 103 missing (mostly JPM and WFC filings that omit a standalone MD&A heading in the primary body, plus 13 older XOM 10-Qs).
+- `10-Q:risk_factors`: 584 extracted, 635 `no_material_changes`, 346 missing, 153 below minimum chars, 80 incorporated by reference.
 - Oversize sections (`>= 400,000` chars) are flagged rather than dropped so multi-registrant filings (such as Southern Company) and bank layouts can be inspected downstream.
 
 ## Working With Agentic AI
@@ -140,9 +140,8 @@ python -m ingest.run_prices --universe-version v2 --start 2015-01-01
 
 ## Roadmap
 
-- Load `universe_v2.csv` into Postgres and backfill ExxonMobil's predecessor CIK (`0000034088`).
-- Ingest full price snapshots and build materialized point-in-time return labels across multiple execution delays (for example 0, 15, and 60 minutes).
-- Inspect documented `10-Q` exclusions and oversize bank/utility filings to lock down dataset filtering rules.
+- Materialize point-in-time return labels (`filing_labels`) across multiple execution delays (for example 0, 15, and 60 minutes) and horizons, backed by refreshed price snapshots.
+- Spot-check documented `10-Q` exclusions (including the 13 missed older XOM 10-Q MD&As) and oversize bank/utility filings to lock down dataset filtering rules.
 - Build text-change and sentiment features (`features/`), baseline predictive models (`models/`), and an event-window backtest (`backtests/`).
 
 ## Note on Data and Scope

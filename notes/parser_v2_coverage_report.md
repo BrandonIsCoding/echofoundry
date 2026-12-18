@@ -6,27 +6,27 @@ Oversize threshold: `400,000` chars.
 
 | Gate | Extracted | Total | Rate | Target | Pass |
 |---|---:|---:|---:|---:|:---:|
-| `10k_rf_and_mda_all` | 533 | 588 | 90.65% | >=95% | FAIL |
-| `10k_rf_and_mda_excl_ibr` | 533 | 535 | 99.63% | >=95% | PASS |
-| `10q_mda` | 1669 | 1764 | 94.61% | >=90% | PASS |
+| `10k_rf_and_mda_all` | 545 | 600 | 90.83% | >=95% | FAIL |
+| `10k_rf_and_mda_excl_ibr` | 545 | 547 | 99.63% | >=95% | PASS |
+| `10q_mda` | 1690 | 1798 | 93.99% | >=90% | PASS |
 
 ## Section Status & Tier Breakdown
 
 | Form:Section | Extracted | Total | Rate | Tiers | Oversize | Statuses |
 |---|---:|---:|---:|---|---:|---|
-| `10-K:mda` | 533 | 588 | 90.65% | anchored=455, standalone=78 | 13 | extracted=533, incorporated_by_reference=53, missing_heading=2 |
-| `10-K:risk_factors` | 576 | 588 | 97.96% | anchored=533, standalone=43 | 0 | extracted=576, incorporated_by_reference=12 |
-| `10-Q:mda` | 1669 | 1764 | 94.61% | anchored=1561, standalone=108 | 53 | below_min_chars=3, extracted=1669, missing_heading=92 |
-| `10-Q:risk_factors` | 581 | 1764 | 32.94% | anchored=497, standalone=84 | 3 | below_min_chars=153, extracted=581, incorporated_by_reference=80, missing_heading=315, no_material_changes=635 |
+| `10-K:mda` | 545 | 600 | 90.83% | anchored=455, standalone=90 | 13 | extracted=545, incorporated_by_reference=53, missing_heading=2 |
+| `10-K:risk_factors` | 588 | 600 | 98.00% | anchored=545, standalone=43 | 0 | extracted=588, incorporated_by_reference=12 |
+| `10-Q:mda` | 1690 | 1798 | 93.99% | anchored=1582, standalone=108 | 53 | below_min_chars=5, extracted=1690, missing_heading=103 |
+| `10-Q:risk_factors` | 584 | 1798 | 32.48% | anchored=500, standalone=84 | 3 | below_min_chars=153, extracted=584, incorporated_by_reference=80, missing_heading=346, no_material_changes=635 |
 
 ## Extracted Size Quantiles (chars)
 
 | Form:Section | Count | Min | P10 | P25 | P50 | P75 | P90 | P95 | Max |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `10-K:mda` | 533 | 14,768 | 39,808 | 64,418 | 91,335 | 140,176 | 253,155 | 302,304 | 962,229 |
-| `10-K:risk_factors` | 576 | 509 | 25,487 | 35,724 | 53,769 | 78,384 | 101,701 | 131,518 | 380,493 |
-| `10-Q:mda` | 1669 | 11,806 | 26,608 | 41,297 | 60,413 | 86,566 | 205,516 | 302,203 | 778,065 |
-| `10-Q:risk_factors` | 581 | 544 | 668 | 1,512 | 6,713 | 51,977 | 221,735 | 312,442 | 613,112 |
+| `10-K:mda` | 545 | 14,768 | 40,183 | 65,013 | 91,389 | 136,452 | 253,047 | 302,304 | 962,229 |
+| `10-K:risk_factors` | 588 | 509 | 24,864 | 35,055 | 53,417 | 78,296 | 100,997 | 133,594 | 380,493 |
+| `10-Q:mda` | 1690 | 11,806 | 26,186 | 40,716 | 59,606 | 86,249 | 203,581 | 301,648 | 778,065 |
+| `10-Q:risk_factors` | 584 | 544 | 668 | 1,441 | 6,687 | 51,436 | 221,735 | 312,442 | 613,112 |
 
 ## 10-K (RF + MD&A) Coverage by Sector
 
@@ -35,7 +35,7 @@ Oversize threshold: `400,000` chars.
 | Communication Services | 25 | 36 | 69.44% |
 | Consumer Discretionary | 60 | 60 | 100.00% |
 | Consumer Staples | 57 | 60 | 95.00% |
-| Energy | 34 | 36 | 94.44% |
+| Energy | 46 | 48 | 95.83% |
 | Financials | 71 | 84 | 84.52% |
 | Health Care | 65 | 72 | 90.28% |
 | Industrials | 59 | 60 | 98.33% |
@@ -48,18 +48,18 @@ Oversize threshold: `400,000` chars.
 
 | Year | Both Extracted | Total | Rate |
 |---|---:|---:|---:|
-| 2015 | 38 | 49 | 77.55% |
-| 2016 | 42 | 49 | 85.71% |
-| 2017 | 42 | 49 | 85.71% |
-| 2018 | 43 | 49 | 87.76% |
-| 2019 | 43 | 49 | 87.76% |
-| 2020 | 44 | 49 | 89.80% |
-| 2021 | 46 | 49 | 93.88% |
-| 2022 | 47 | 49 | 95.92% |
-| 2023 | 47 | 49 | 95.92% |
-| 2024 | 47 | 49 | 95.92% |
-| 2025 | 47 | 49 | 95.92% |
-| 2026 | 47 | 49 | 95.92% |
+| 2015 | 39 | 50 | 78.00% |
+| 2016 | 43 | 50 | 86.00% |
+| 2017 | 43 | 50 | 86.00% |
+| 2018 | 44 | 50 | 88.00% |
+| 2019 | 44 | 50 | 88.00% |
+| 2020 | 45 | 50 | 90.00% |
+| 2021 | 47 | 50 | 94.00% |
+| 2022 | 48 | 50 | 96.00% |
+| 2023 | 48 | 50 | 96.00% |
+| 2024 | 48 | 50 | 96.00% |
+| 2025 | 48 | 50 | 96.00% |
+| 2026 | 48 | 50 | 96.00% |
 
 ## 10-Q (MD&A) Coverage by Sector
 
@@ -68,7 +68,7 @@ Oversize threshold: `400,000` chars.
 | Communication Services | 106 | 108 | 98.15% |
 | Consumer Discretionary | 180 | 180 | 100.00% |
 | Consumer Staples | 179 | 179 | 100.00% |
-| Energy | 107 | 110 | 97.27% |
+| Energy | 128 | 144 | 88.89% |
 | Financials | 180 | 252 | 71.43% |
 | Health Care | 213 | 216 | 98.61% |
 | Industrials | 180 | 180 | 100.00% |
@@ -81,18 +81,18 @@ Oversize threshold: `400,000` chars.
 
 | Year | Extracted | Total | Rate |
 |---|---:|---:|---:|
-| 2015 | 138 | 147 | 93.88% |
-| 2016 | 137 | 147 | 93.20% |
-| 2017 | 138 | 147 | 93.88% |
-| 2018 | 137 | 147 | 93.20% |
-| 2019 | 138 | 147 | 93.88% |
-| 2020 | 140 | 147 | 95.24% |
-| 2021 | 136 | 147 | 92.52% |
-| 2022 | 141 | 147 | 95.92% |
-| 2023 | 141 | 147 | 95.92% |
-| 2024 | 141 | 147 | 95.92% |
-| 2025 | 142 | 148 | 95.95% |
-| 2026 | 140 | 146 | 95.89% |
+| 2015 | 138 | 150 | 92.00% |
+| 2016 | 137 | 150 | 91.33% |
+| 2017 | 138 | 150 | 92.00% |
+| 2018 | 137 | 150 | 91.33% |
+| 2019 | 140 | 150 | 93.33% |
+| 2020 | 143 | 150 | 95.33% |
+| 2021 | 139 | 150 | 92.67% |
+| 2022 | 144 | 150 | 96.00% |
+| 2023 | 144 | 150 | 96.00% |
+| 2024 | 144 | 150 | 96.00% |
+| 2025 | 145 | 151 | 96.03% |
+| 2026 | 141 | 147 | 95.92% |
 
 ## Sample Non-Extracted Filings
 
@@ -131,10 +131,12 @@ Oversize threshold: `400,000` chars.
 - WFC (Financials, 2025) `0000072971-25-000066` (229 chars)
 - WFC (Financials, 2026) `0000072971-26-000133` (229 chars)
 
-### `10-Q:mda:below_min_chars` (showing 3)
+### `10-Q:mda:below_min_chars` (showing 5)
 - COP (Energy, 2020) `0001562762-20-000162` (138 chars)
 - COP (Energy, 2021) `0001562762-21-000193` (138 chars)
 - COP (Energy, 2021) `0001562762-21-000304` (55 chars)
+- XOM (Energy, 2018) `0000034088-18-000048` (38 chars)
+- XOM (Energy, 2019) `0000034088-19-000017` (38 chars)
 
 ### `10-Q:mda:missing_heading` (showing 15)
 - JPM (Financials, 2015) `0000019617-15-000318` (0 chars)
