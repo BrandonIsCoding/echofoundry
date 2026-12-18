@@ -107,6 +107,7 @@ def ingest_company_filings(
             sections = extract_sections(
                 downloaded.content.decode("utf-8"),
                 filing.form_type,
+                include_all_statuses=True,
             )
             stored_sections = persist_filing_sections(
                 session,

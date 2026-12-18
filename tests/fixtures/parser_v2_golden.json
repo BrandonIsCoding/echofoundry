@@ -1,0 +1,521 @@
+[
+  {
+    "label": "BAC 2016 10-K (inline <a> + 2-line Item 7 + oversize MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0000070858-17-000013",
+    "path": "data/raw/sec/0000070858/000007085817000013/bac-1231201610xk.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 80246,
+        "max_chars": 88694,
+        "start_contains": [
+          "In the course of"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": true,
+        "min_chars": 424555,
+        "max_chars": 469246,
+        "start_contains": [
+          "Table of Contents Page"
+        ]
+      }
+    }
+  },
+  {
+    "label": "CVX 2025 10-K (inline <a> + internal stub -> standalone MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0000093410-26-000078",
+    "path": "data/raw/sec/0000093410/000009341026000078/cvx-20251231.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 32853,
+        "max_chars": 36313,
+        "start_contains": [
+          "As a global energy"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "standalone",
+        "is_oversize": false,
+        "min_chars": 57163,
+        "max_chars": 63181,
+        "start_contains": [
+          "Financial Table of Contents"
+        ]
+      }
+    }
+  },
+  {
+    "label": "COST FY26 10-K (em-dash separator + long parenthetical)",
+    "form_type": "10-K",
+    "accession_number": "0000909832-26-000093",
+    "path": "data/raw/sec/0000909832/000090983226000093/cost-20260830.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 42241,
+        "max_chars": 46689,
+        "start_contains": [
+          "The risks described below"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 27102,
+        "max_chars": 29956,
+        "start_contains": [
+          "OVERVIEW Management's Discussion and"
+        ]
+      }
+    }
+  },
+  {
+    "label": "CMCSA 2025 10-K (colon separator)",
+    "form_type": "10-K",
+    "accession_number": "0001628280-26-004994",
+    "path": "data/raw/sec/0001166691/000162828026004994/cmcsa-20251231.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 44796,
+        "max_chars": 49512,
+        "start_contains": [
+          "Risks Related to Our"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 83757,
+        "max_chars": 92575,
+        "start_contains": [
+          "Management\u2019s discussion and analysis"
+        ]
+      }
+    }
+  },
+  {
+    "label": "C 2025 10-K (standalone wrapped MD&A + standalone RF)",
+    "form_type": "10-K",
+    "accession_number": "0000831001-26-000011",
+    "path": "data/raw/sec/0000831001/000083100126000011/c-20251231.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "standalone",
+        "is_oversize": false,
+        "min_chars": 124925,
+        "max_chars": 138077,
+        "start_contains": [
+          "EXECUTIVE SUMMARY As described"
+        ]
+      },
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "standalone",
+        "is_oversize": false,
+        "min_chars": 319503,
+        "max_chars": 353135,
+        "start_contains": [
+          "The following discussion presents"
+        ]
+      }
+    }
+  },
+  {
+    "label": "JPM 2025 10-K (anchored RF + internal stub -> standalone MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0001628280-26-008131",
+    "path": "data/raw/sec/0000019617/000162828026008131/jpm-20251231.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 106498,
+        "max_chars": 117710,
+        "start_contains": [
+          "The following discussion sets"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "standalone",
+        "is_oversize": false,
+        "min_chars": 374089,
+        "max_chars": 413467,
+        "start_contains": [
+          "The following is Management\u2019s"
+        ]
+      }
+    }
+  },
+  {
+    "label": "INTC 2025 10-K (cross-ref index + standalone MD&A before RF)",
+    "form_type": "10-K",
+    "accession_number": "0000050863-26-000011",
+    "path": "data/raw/sec/0000050863/000005086326000011/intc-20251227.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "standalone",
+        "is_oversize": false,
+        "min_chars": 54400,
+        "max_chars": 60128,
+        "start_contains": [
+          "Overview Our MD&A begins"
+        ]
+      },
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "standalone",
+        "is_oversize": false,
+        "min_chars": 99436,
+        "max_chars": 109904,
+        "start_contains": [
+          "The following summarizes what"
+        ]
+      }
+    }
+  },
+  {
+    "label": "IBM 2025 10-K (anchored RF + genuine external IBR MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0000051143-26-000010",
+    "path": "data/raw/sec/0000051143/000005114326000010/ibm-20251231.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 34414,
+        "max_chars": 38038,
+        "start_contains": [
+          "Risks Related to Our"
+        ]
+      },
+      "mda": {
+        "status": "incorporated_by_reference",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 106,
+        "max_chars": 126
+      }
+    }
+  },
+  {
+    "label": "WFC 2025 10-K (wrapper 10-K: both RF and MD&A IBR)",
+    "form_type": "10-K",
+    "accession_number": "0000072971-26-000133",
+    "path": "data/raw/sec/0000072971/000007297126000133/wfc-20251231_d2.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "incorporated_by_reference",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 219,
+        "max_chars": 239
+      },
+      "mda": {
+        "status": "incorporated_by_reference",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 171,
+        "max_chars": 191
+      }
+    }
+  },
+  {
+    "label": "SO 2018 10-K (combined multi-registrant oversize MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0000092122-19-000006",
+    "path": "data/raw/sec/0000092122/000009212219000006/so10-k12312018.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 102084,
+        "max_chars": 112830,
+        "start_contains": [
+          "In addition to the"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": true,
+        "min_chars": 914117,
+        "max_chars": 1010341,
+        "start_contains": [
+          "Page Southern Company II-16"
+        ]
+      }
+    }
+  },
+  {
+    "label": "APD 2015 10-K (CP1252 apostrophe entity)",
+    "form_type": "10-K",
+    "accession_number": "0001193125-15-386399",
+    "path": "data/raw/sec/0000002969/000119312515386399/d69855d10k.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 26828,
+        "max_chars": 29654,
+        "start_contains": [
+          "In conjunction with evaluating"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 108085,
+        "max_chars": 119463,
+        "start_contains": [
+          "Business Overview 22 2015"
+        ]
+      }
+    }
+  },
+  {
+    "label": "AXP 2014 10-K (CP1252 + external IBR MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0001193125-15-059931",
+    "path": "data/raw/sec/0000004962/000119312515059931/d862737d10k.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 97746,
+        "max_chars": 108036,
+        "start_contains": [
+          "This section highlights specific"
+        ]
+      },
+      "mda": {
+        "status": "incorporated_by_reference",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 156,
+        "max_chars": 176
+      }
+    }
+  },
+  {
+    "label": "ORCL 2016 10-K (wrapped Risk/Factors + wrapped MD&A)",
+    "form_type": "10-K",
+    "accession_number": "0001193125-16-628942",
+    "path": "data/raw/sec/0001341439/000119312516628942/d203801d10k.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 68014,
+        "max_chars": 75174,
+        "start_contains": [
+          "We operate in rapidly"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 147495,
+        "max_chars": 163021,
+        "start_contains": [
+          "We begin Management\u2019s Discussion"
+        ]
+      }
+    }
+  },
+  {
+    "label": "MS 2014 10-K (CP1252 Financials 10-K)",
+    "form_type": "10-K",
+    "accession_number": "0001193125-15-071980",
+    "path": "data/raw/sec/0000895421/000119312515071980/d869080d10k.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 48715,
+        "max_chars": 53843,
+        "start_contains": [
+          "Market Risk. Market risk"
+        ]
+      },
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 228144,
+        "max_chars": 252160,
+        "start_contains": [
+          "Introduction. Morgan Stanley, a"
+        ]
+      }
+    }
+  },
+  {
+    "label": "ABT Q1 2015 10-Q (stale part_map + omitted RF)",
+    "form_type": "10-Q",
+    "accession_number": "0001104659-15-034919",
+    "path": "data/raw/sec/0000001800/000110465915034919/a15-7009_110q.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 25329,
+        "max_chars": 27997,
+        "start_contains": [
+          "Financial Review - Results"
+        ]
+      },
+      "risk_factors": {
+        "status": "missing_heading",
+        "match_tier": null,
+        "is_oversize": false
+      }
+    }
+  },
+  {
+    "label": "ABT Q3 2026 10-Q (Item 2 terminated by Item 4)",
+    "form_type": "10-Q",
+    "accession_number": "0001628280-26-070154",
+    "path": "data/raw/sec/0000001800/000162828026070154/abt-20260930.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 25668,
+        "max_chars": 28370,
+        "start_contains": [
+          "Financial Review \u2014 Results"
+        ]
+      },
+      "risk_factors": {
+        "status": "missing_heading",
+        "match_tier": null,
+        "is_oversize": false
+      }
+    }
+  },
+  {
+    "label": "CAT Q1 2015 10-Q (footnote * skipped in TOC)",
+    "form_type": "10-Q",
+    "accession_number": "0000018230-15-000161",
+    "path": "data/raw/sec/0000018230/000001823015000161/cat_10qx3312015.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 103742,
+        "max_chars": 114664,
+        "start_contains": [
+          "Overview First-quarter 2015 sales"
+        ]
+      },
+      "risk_factors": {
+        "status": "missing_heading",
+        "match_tier": null,
+        "is_oversize": false
+      }
+    }
+  },
+  {
+    "label": "CAT Q3 2026 10-Q (no_material_changes blocks false standalone RF)",
+    "form_type": "10-Q",
+    "accession_number": "0000018230-26-000057",
+    "path": "data/raw/sec/0000018230/000001823026000057/cat-20260930.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 98976,
+        "max_chars": 109396,
+        "start_contains": [
+          "The following Management\u2019s Discussion"
+        ]
+      },
+      "risk_factors": {
+        "status": "no_material_changes",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 141,
+        "max_chars": 161
+      }
+    }
+  },
+  {
+    "label": "COP Q1 2022 10-Q (no_material_changes RF)",
+    "form_type": "10-Q",
+    "accession_number": "0001163165-22-000006",
+    "path": "data/raw/sec/0001163165/000116316522000006/cop-20220331.htm",
+    "sections": {
+      "mda": {
+        "status": "extracted",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 65073,
+        "max_chars": 71923,
+        "start_contains": [
+          "Management\u2019s Discussion and Analysis"
+        ]
+      },
+      "risk_factors": {
+        "status": "no_material_changes",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 157,
+        "max_chars": 177
+      }
+    }
+  },
+  {
+    "label": "JPM Q3 2026 10-Q (mini-TOC Item 2 -> standalone MD&A + IBR RF)",
+    "form_type": "10-Q",
+    "accession_number": "0001628280-26-069523",
+    "path": "data/raw/sec/0000019617/000162828026069523/jpm-20260930.htm",
+    "sections": {
+      "risk_factors": {
+        "status": "incorporated_by_reference",
+        "match_tier": "anchored",
+        "is_oversize": false,
+        "min_chars": 366,
+        "max_chars": 386
+      },
+      "mda": {
+        "status": "missing_heading",
+        "match_tier": null,
+        "is_oversize": false
+      }
+    }
+  }
+]

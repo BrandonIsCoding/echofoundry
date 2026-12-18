@@ -166,3 +166,23 @@ def archive_filing(
     finally:
         if temporary_path is not None and temporary_path.exists():
             temporary_path.unlink()
+
+
+def load_raw_filing_html(
+    raw_storage_path: str | Path,
+    *,
+    root: Path = PROJECT_ROOT,
+) -> str:
+    """Read an archived SEC filing's HTML from ``raw_storage_path``.
+
+    Relative paths are resolved against ``root`` (defaulting to the project
+    root, matching how ``persist_filing`` stores ``raw_storage_path``).
+    """
+    path = Path(raw_storage_path)
+    if not path.is_absolute():
+        path = root / path
+
+    if not path.is_file():
+        raise FileNotFoundError(f"Archived filing not found: {path}")
+
+    return path.read_bytes().decode("utf-8")
