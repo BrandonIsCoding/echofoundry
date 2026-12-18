@@ -20,6 +20,7 @@ COMPANY_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 class UniverseRow:
     ticker: str
     sector: str
+    extra_ciks: tuple[str, ...] = ()  # predecessor CIKs, ten digits each
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,10 +29,37 @@ class UniverseEntry:
     cik: str  # ten digits, zero-padded
     company_name: str
     sector: str
+    extra_ciks: tuple[str, ...] = ()  # predecessor CIKs, ten digits each
+
+
+def _parse_extra_ciks(text: str | None, line: int) -> tuple[str, ...]:
+    """Parse a semicolon-separated list of predecessor CIKs."""
+    ciks: list[str] = []
+
+    for part in (text or "").split(";"):
+        part = part.strip()
+
+        if not part:
+            continue
+
+        if not part.isdigit() or len(part) > 10:
+            raise ValueError(f"Line {line}: invalid CIK {part!r}.")
+
+        cik = part.zfill(10)
+
+        if cik not in ciks:
+            ciks.append(cik)
+
+    return tuple(ciks)
 
 
 def read_universe_csv(path: Path) -> list[UniverseRow]:
-    """Read ``ticker,sector`` rows, normalizing and validating them."""
+    """Read ``ticker,sector`` rows (optional ``extra_ciks``), validating them.
+
+    ``extra_ciks`` lists predecessor CIKs separated by semicolons. It exists
+    for corporate reorganizations: the SEC's ticker list points at the
+    CURRENT filer, while earlier history lives under an older CIK.
+    """
     rows: list[UniverseRow] = []
     seen: set[str] = set()
 
@@ -52,7 +80,13 @@ def read_universe_csv(path: Path) -> list[UniverseRow]:
                 raise ValueError(f"Line {number}: duplicate ticker {ticker}.")
 
             seen.add(ticker)
-            rows.append(UniverseRow(ticker=ticker, sector=sector))
+            rows.append(
+                UniverseRow(
+                    ticker=ticker,
+                    sector=sector,
+                    extra_ciks=_parse_extra_ciks(record.get("extra_ciks"), number),
+                )
+            )
 
     if not rows:
         raise ValueError("Universe file contains no rows.")
@@ -101,12 +135,19 @@ def resolve_universe(
             continue
 
         cik, name = found
+
+        if cik in row.extra_ciks:
+            raise ValueError(
+                f"{row.ticker}: extra CIK {cik} duplicates the primary CIK."
+            )
+
         resolved.append(
             UniverseEntry(
                 ticker=row.ticker,
                 cik=cik,
                 company_name=name,
                 sector=row.sector,
+                extra_ciks=row.extra_ciks,
             )
         )
 

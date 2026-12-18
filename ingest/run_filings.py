@@ -18,7 +18,7 @@ from app.db import SessionLocal
 from ingest.failure_log import FailureLog
 from ingest.filing_batch import AbortIngest, ingest_company_filings
 from ingest.sec_client import PROJECT_ROOT, get_default_client
-from ingest.universe_persistence import load_universe
+from ingest.universe_persistence import load_universe, member_ciks
 
 FAILURE_LOG_PATH = PROJECT_ROOT / "data" / "logs" / "ingest_failures.jsonl"
 
@@ -29,7 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--start", type=date.fromisoformat, required=True)
     parser.add_argument("--end", type=date.fromisoformat, default=None)
     parser.add_argument("--tickers", default=None, help="comma-separated subset")
-    parser.add_argument("--limit", type=int, default=None, help="first N companies only")
+    parser.add_argument("--limit", type=int, default=None, help="first N (ticker, CIK) entries only")
     parser.add_argument("--dry-run", action="store_true", help="plan only; download nothing")
     parser.add_argument("--include-amendments", action="store_true")
     parser.add_argument(
@@ -49,7 +49,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--start must not be after --end")
 
     with SessionLocal() as session:
-        companies = [(m.ticker, m.cik) for m in load_universe(session, args.universe_version)]
+        # One entry per (ticker, CIK): a company that reorganized has several.
+        companies = [
+            (member.ticker, cik)
+            for member in load_universe(session, args.universe_version)
+            for cik in member_ciks(member)
+        ]
 
     if not companies:
         print(f"No members stored for universe {args.universe_version!r}; run ingest.run_universe first.")
@@ -91,12 +96,12 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as error:  # e.g. the company's metadata request failed
                 session.rollback()
                 failure_log.record(stage="submissions", ticker=ticker, error=error)
-                print(f"{ticker}: FAILED ({type(error).__name__}: {error})")
+                print(f"{ticker} ({cik}): FAILED ({type(error).__name__}: {error})")
                 totals["failed_companies"] += 1
                 continue
 
         print(
-            f"{ticker}: planned={summary.planned} skipped={summary.skipped_existing} "
+            f"{ticker} ({cik}): planned={summary.planned} skipped={summary.skipped_existing} "
             f"ingested={summary.ingested} failed={summary.failed} "
             f"sections={summary.sections_stored}"
         )

@@ -9,6 +9,16 @@ from app.models.universe_member import UniverseMember
 from ingest.universe import UniverseEntry
 
 
+def _join_ciks(ciks: tuple[str, ...]) -> str | None:
+    return ",".join(ciks) if ciks else None
+
+
+def member_ciks(member: UniverseMember) -> list[str]:
+    """Every CIK to ingest for a member: the current one, then predecessors."""
+    extras = [cik for cik in (member.extra_ciks or "").split(",") if cik]
+    return [member.cik, *extras]
+
+
 @dataclass(frozen=True, slots=True)
 class UniversePersistResult:
     inserted: int
@@ -45,10 +55,14 @@ def persist_universe(
         current = existing.get(entry.ticker)
 
         if current is not None:
-            if current.cik != entry.cik:
+            if (
+                current.cik != entry.cik
+                or (current.extra_ciks or None) != _join_ciks(entry.extra_ciks)
+            ):
                 raise ValueError(
-                    f"{entry.ticker} is already in universe {version} with CIK "
-                    f"{current.cik}, not {entry.cik}. Use a new version name."
+                    f"{entry.ticker} is already in universe {version} with "
+                    f"different CIKs ({current.cik} / {current.extra_ciks}). "
+                    "Use a new version name."
                 )
 
             already_existed += 1
@@ -61,6 +75,7 @@ def persist_universe(
                 cik=entry.cik,
                 company_name=entry.company_name[:256],
                 sector=entry.sector,
+                extra_ciks=_join_ciks(entry.extra_ciks),
             )
         )
         inserted += 1

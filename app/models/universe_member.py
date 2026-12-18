@@ -28,6 +28,9 @@ class UniverseMember(Base):
     company_name: Mapped[str] = mapped_column(String(256), nullable=False)
     sector: Mapped[str] = mapped_column(String(64), nullable=False)
 
+    # Comma-separated predecessor CIKs (corporate reorganizations), or NULL.
+    extra_ciks: Mapped[str | None] = mapped_column(String(128))
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

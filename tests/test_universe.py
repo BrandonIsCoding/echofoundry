@@ -54,6 +54,29 @@ class TestReadUniverseCsv(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_universe_csv(write_csv("ticker,sector\n"))
 
+    def test_extra_ciks_are_parsed_padded_and_deduplicated(self):
+        rows = read_universe_csv(
+            write_csv("ticker,sector,extra_ciks\nXOM,Energy,34088; 0000034088 ;999\nCVX,Energy,\n")
+        )
+        self.assertEqual(rows[0].extra_ciks, ("0000034088", "0000000999"))
+        self.assertEqual(rows[1].extra_ciks, ())
+
+    def test_a_file_without_the_extra_ciks_column_still_works(self):
+        rows = read_universe_csv(write_csv("ticker,sector\nAAPL,Tech\n"))
+        self.assertEqual(rows[0].extra_ciks, ())
+
+    def test_invalid_extra_cik_is_rejected(self):
+        with self.assertRaises(ValueError):
+            read_universe_csv(write_csv("ticker,sector,extra_ciks\nXOM,Energy,abc\n"))
+
+    def test_the_shipped_v2_universe_adds_only_the_exxon_predecessor(self):
+        rows = read_universe_csv(PROJECT_ROOT / "config" / "universe_v2.csv")
+        v1 = read_universe_csv(PROJECT_ROOT / "config" / "universe_v1.csv")
+        self.assertEqual([r.ticker for r in rows], [r.ticker for r in v1])
+        self.assertEqual([r.sector for r in rows], [r.sector for r in v1])
+        extras = {r.ticker: r.extra_ciks for r in rows if r.extra_ciks}
+        self.assertEqual(extras, {"XOM": ("0000034088",)})
+
     def test_the_shipped_v1_universe_is_well_formed(self):
         rows = read_universe_csv(PROJECT_ROOT / "config" / "universe_v1.csv")
         self.assertEqual(len(rows), 50)
@@ -97,6 +120,16 @@ class TestResolveUniverse(unittest.TestCase):
         self.assertEqual(resolved[0].cik, "0000320193")
         self.assertEqual(resolved[0].sector, "IT")
         self.assertEqual(unresolved, ["ZZZZ"])
+
+    def test_extra_ciks_pass_through_resolution(self):
+        rows = [UniverseRow("AAPL", "IT", extra_ciks=("0000000123",))]
+        resolved, _ = resolve_universe(rows, parse_company_tickers(PAYLOAD))
+        self.assertEqual(resolved[0].extra_ciks, ("0000000123",))
+
+    def test_an_extra_cik_equal_to_the_primary_is_an_error(self):
+        rows = [UniverseRow("AAPL", "IT", extra_ciks=("0000320193",))]
+        with self.assertRaises(ValueError):
+            resolve_universe(rows, parse_company_tickers(PAYLOAD))
 
 
 if __name__ == "__main__":
